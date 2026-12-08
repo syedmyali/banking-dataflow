@@ -1,0 +1,26 @@
+CREATE TABLE IF NOT EXISTS CUSTOMERS (
+    id SERIAL PRIMARY KEY,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS ACCOUNTS (
+    id SERIAL PRIMARY KEY,
+    customer_id INT NOT NULL REFERENCES CUSTOMERS(id) ON DELETE CASCADE,
+    account_type VARCHAR(20) NOT NULL,
+    balance NUMERIC(18, 2) NOT NULL DEFAULT 0.00 CHECK (balance >= 0),
+    currency CHAR(3) NOT NULL DEFAULT 'GBP',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS TRANSACTIONS (
+    id BIGSERIAL PRIMARY KEY,
+    account_id INT NOT NULL REFERENCES ACCOUNTS(id) ON DELETE CASCADE,
+    txn_type VARCHAR(20) NOT NULL CHECK (txn_type IN ('deposit', 'withdrawal', 'transfer')),
+    amount NUMERIC(18, 2) NOT NULL CHECK (amount > 0),
+    related_account_id INT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
+);
